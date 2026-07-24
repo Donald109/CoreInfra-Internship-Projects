@@ -1,20 +1,33 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
-function Login() {
+function Login({ onLogin }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setError('');
 
     if (username.trim() === '' || password.trim() === '') {
-      alert('Please enter both username and password.');
+      setError('Please enter both username and password.');
       return;
     }
 
-    navigate('/dashboard');
+    try {
+      const response = await axios.post('http://localhost:5000/login', {
+        username,
+        password,
+      });
+
+      onLogin(response.data.token);
+      navigate('/dashboard');
+    } catch (err) {
+      setError('Invalid username or password.');
+    }
   }
 
   return (
@@ -22,6 +35,8 @@ function Login() {
       <form className="auth-form" onSubmit={handleSubmit}>
         <h2>CoreInfra Student Portal</h2>
         <p className="auth-subtitle">Sign in to continue</p>
+
+        {error && <p style={{ color: 'red', fontSize: '14px' }}>{error}</p>}
 
         <input
           type="text"

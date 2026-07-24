@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
 const { PrismaPg } = require('@prisma/adapter-pg');
 const bcrypt = require('bcrypt');
@@ -11,6 +12,7 @@ const prisma = new PrismaClient({ adapter });
 const app = express();
 const PORT = 5000;
 
+app.use(cors());
 app.use(express.json());
 
 function verifyToken(req, res, next) {
@@ -102,20 +104,31 @@ app.post('/students', verifyToken, async (req, res) => {
 });
 
 app.get('/students', async (req, res) => {
-  const { search } = req.query;
+  const { search, page = 1, limit = 5 } = req.query;
+  const pageNumber = parseInt(page);
+  const pageSize = parseInt(limit);
+  const skip = (pageNumber - 1) * pageSize;
 
-  if (!search) {
-    const students = await prisma.student.findMany();
-    return res.json(students);
-  }
+  const where = search
+    ? { name: { contains: search, mode: 'insensitive' } }
+    : {};
 
-  const students = await prisma.student.findMany({
-    where: {
-      name: { contains: search, mode: 'insensitive' },
-    },
+  const [students, totalCount] = await Promise.all([
+    prisma.student.findMany({
+      where,
+      skip,
+      take: pageSize,
+      orderBy: { id: 'asc' },
+    }),
+    prisma.student.count({ where }),
+  ]);
+
+  res.json({
+    students,
+    totalCount,
+    totalPages: Math.ceil(totalCount / pageSize),
+    currentPage: pageNumber,
   });
-
-  res.json(students);
 });
 
 app.put('/students/:id', verifyToken, async (req, res) => {

@@ -1,9 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 
-function Navbar() {
+function Navbar({ onLogout }) {
   const navigate = useNavigate();
 
-  function handleLogout() {
+  function handleLogoutClick() {
+    onLogout();
     navigate('/');
   }
 
@@ -20,7 +21,7 @@ function Navbar() {
         <NavLink to="/students" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
           Students
         </NavLink>
-        <button className="logout-btn" onClick={handleLogout}>Logout</button>
+        <button className="logout-btn" onClick={handleLogoutClick}>Logout</button>
       </div>
     </nav>
   );

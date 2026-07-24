@@ -5,31 +5,50 @@ import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import RegisterStudent from './pages/RegisterStudent.jsx';
 import StudentList from './pages/StudentList.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 function App() {
-  const [students, setStudents] = useState([]);
+  const [token, setToken] = useState(null);
 
-  function addStudent(newStudent) {
-    setStudents([...students, newStudent]);
+  function handleLogin(newToken) {
+    setToken(newToken);
+  }
+
+  function handleLogout() {
+    setToken(null);
   }
 
   return (
     <div className="app">
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/" element={<Login onLogin={handleLogin} />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute token={token}>
+              <Dashboard onLogout={handleLogout} />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/register"
-          element={<RegisterStudent onAddStudent={addStudent} />}
+          element={
+            <ProtectedRoute token={token}>
+              <RegisterStudent token={token} onLogout={handleLogout} />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/students"
-          element={<StudentList students={students} />}
+          element={
+            <ProtectedRoute token={token}>
+              <StudentList token={token} onLogout={handleLogout} />
+            </ProtectedRoute>
+          }
         />
       </Routes>
     </div>
   );
 }
-
 
 export default App;

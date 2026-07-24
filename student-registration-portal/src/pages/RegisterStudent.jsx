@@ -1,40 +1,46 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import Navbar from '../components/Navbar.jsx';
 
-function RegisterStudent({ onAddStudent }) {
+function RegisterStudent({ token, onLogout }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [course, setCourse] = useState('');
   const [level, setLevel] = useState('100');
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setError('');
 
     if (name.trim() === '' || email.trim() === '') {
-      alert('Name and email are required.');
+      setError('Name and email are required.');
       return;
     }
 
-    const newStudent = {
-      id: Date.now(),
-      name: name,
-      email: email,
-      course: course,
-      level: level,
-    };
+    try {
+      await axios.post(
+        'http://localhost:5000/students',
+        { name, email, course, level },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
-    onAddStudent(newStudent);
-    navigate('/students');
+      navigate('/students');
+    } catch (err) {
+      setError('Failed to register student. Email may already be in use.');
+    }
   }
 
   return (
     <>
-      <Navbar />
+      <Navbar onLogout={onLogout} />
       <div className="page-content">
         <div className="register-page">
           <h2>Register a Student</h2>
+
+          {error && <p style={{ color: 'red', fontSize: '14px' }}>{error}</p>}
 
           <form onSubmit={handleSubmit}>
             <input
