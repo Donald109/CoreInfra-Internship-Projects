@@ -6,6 +6,7 @@ import Navbar from '../components/Navbar.jsx';
 function RegisterStudent({ token, onLogout }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [course, setCourse] = useState('');
   const [level, setLevel] = useState('100');
   const [error, setError] = useState('');
@@ -23,14 +24,15 @@ function RegisterStudent({ token, onLogout }) {
     try {
       await axios.post(
         'http://localhost:5000/students',
-        { name, email, course, level },
+        { name, email, phone, course, level },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       navigate('/students');
     } catch (err) {
-      setError('Failed to register student. Email may already be in use.');
-    }
+    console.error(err);
+    res.status(400).json({ error: 'Email already exists or invalid data.' });
+  }
   }
 
   return (
@@ -55,6 +57,13 @@ function RegisterStudent({ token, onLogout }) {
               placeholder="Email Address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+            />
+
+            <input
+              type="tel"
+              placeholder="Phone Number (e.g. +2349013736076)"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
             />
 
             <input

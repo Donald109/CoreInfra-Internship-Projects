@@ -5,6 +5,8 @@ const { PrismaClient } = require('@prisma/client');
 const { PrismaPg } = require('@prisma/adapter-pg');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const sendEmail = require('./utils/sendEmail');
+const sendSMS = require('./utils/sendSMS');
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
@@ -17,16 +19,12 @@ app.use(express.json());
 
 function verifyToken(req, res, next) {
   const authHeader = req.headers.authorization;
-
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'No token provided.' });
   }
-
   const token = authHeader.split(' ')[1];
-
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
   } catch (err) {
     return res.status(403).json({ error: 'Invalid or expired token.' });
@@ -38,7 +36,7 @@ app.get('/', (req, res) => {
 });
 
 app.post('/register', async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, email } = req.body;
 
   if (!username || !password) {
     return res.status(400).json({ error: 'Username and password are required.' });
@@ -46,16 +44,38 @@ app.post('/register', async (req, res) => {
 
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
+    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
 
     const newUser = await prisma.user.create({
-      data: { username, password: hashedPassword },
+      data: { username, password: hashedPassword, verificationCode },
     });
 
-    res.status(201).json({ id: newUser.id, username: newUser.username });
+    if (email) {
+      sendEmail(email, 'Verify Your Account', `Your verification code is: ${verificationCode}`);
+    }
+
+    res.status(201).json({ id: newUser.id, username: newUser.username, verificationCode });
   } catch (err) {
     console.error(err);
     res.status(400).json({ error: 'Username already exists.' });
   }
+});
+
+app.post('/verify-user', async (req, res) => {
+  const { username, code } = req.body;
+
+  const user = await prisma.user.findUnique({ where: { username } });
+
+  if (!user || user.verificationCode !== code) {
+    return res.status(400).json({ error: 'Invalid verification code.' });
+  }
+
+  await prisma.user.update({
+    where: { username },
+    data: { isVerified: true, verificationCode: null },
+  });
+
+  res.json({ message: 'Account verified successfully.' });
 });
 
 app.post('/login', async (req, res) => {
@@ -87,7 +107,7 @@ app.post('/login', async (req, res) => {
 });
 
 app.post('/students', verifyToken, async (req, res) => {
-  const { name, email, course, level } = req.body;
+  const { name, email, phone, course, level } = req.body;
 
   if (!name || !email) {
     return res.status(400).json({ error: 'Name and email are required.' });
@@ -95,10 +115,25 @@ app.post('/students', verifyToken, async (req, res) => {
 
   try {
     const newStudent = await prisma.student.create({
-      data: { name, email, course, level },
+      data: { name, email, phone, course, level },
     });
+
+    sendEmail(
+      newStudent.email,
+      'Welcome to CoreInfra Student Portal',
+      `Hello ${newStudent.name}, you have been successfully registered for ${newStudent.course} (${newStudent.level} Level).`
+    );
+
+    if (newStudent.phone) {
+      sendSMS(
+        newStudent.phone,
+        `Hi ${newStudent.name}, welcome to CoreInfra! You've been registered for ${newStudent.course}.`
+      );
+    }
+
     res.status(201).json(newStudent);
   } catch (err) {
+    console.error(err);
     res.status(400).json({ error: 'Email already exists or invalid data.' });
   }
 });
@@ -109,17 +144,10 @@ app.get('/students', async (req, res) => {
   const pageSize = parseInt(limit);
   const skip = (pageNumber - 1) * pageSize;
 
-  const where = search
-    ? { name: { contains: search, mode: 'insensitive' } }
-    : {};
+  const where = search ? { name: { contains: search, mode: 'insensitive' } } : {};
 
   const [students, totalCount] = await Promise.all([
-    prisma.student.findMany({
-      where,
-      skip,
-      take: pageSize,
-      orderBy: { id: 'asc' },
-    }),
+    prisma.student.findMany({ where, skip, take: pageSize, orderBy: { id: 'asc' } }),
     prisma.student.count({ where }),
   ]);
 
@@ -133,7 +161,7 @@ app.get('/students', async (req, res) => {
 
 app.put('/students/:id', verifyToken, async (req, res) => {
   const id = parseInt(req.params.id);
-  const { name, email, course, level } = req.body;
+  const { name, email, phone, course, level } = req.body;
 
   try {
     const updated = await prisma.student.update({
@@ -141,13 +169,15 @@ app.put('/students/:id', verifyToken, async (req, res) => {
       data: {
         ...(name && { name }),
         ...(email && { email }),
+        ...(phone && { phone }),
         ...(course && { course }),
         ...(level && { level }),
       },
     });
     res.json(updated);
   } catch (err) {
-    res.status(404).json({ error: 'Student not found.' });
+    console.error(err);
+    res.status(400).json({ error: 'Email already exists or invalid data.' });
   }
 });
 
