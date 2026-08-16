@@ -1,0 +1,1 @@
+export const API_URL = 'https://student-management-api-u97w.onrender.com';

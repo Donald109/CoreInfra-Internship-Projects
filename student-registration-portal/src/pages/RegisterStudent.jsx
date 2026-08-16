@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../config.js';
 import Navbar from '../components/Navbar.jsx';
 
 function RegisterStudent({ token, onLogout }) {
@@ -23,16 +24,15 @@ function RegisterStudent({ token, onLogout }) {
 
     try {
       await axios.post(
-        'http://localhost:5000/students',
+        `${API_URL}/students`,
         { name, email, phone, course, level },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       navigate('/students');
     } catch (err) {
-    console.error(err);
-    res.status(400).json({ error: 'Email already exists or invalid data.' });
-  }
+      setError('Failed to register student. Email may already be in use.');
+    }
   }
 
   return (

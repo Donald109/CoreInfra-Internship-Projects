@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config.js';
 import Navbar from '../components/Navbar.jsx';
 
 function StudentList({ token, onLogout }) {
@@ -19,7 +20,7 @@ function StudentList({ token, onLogout }) {
     setError('');
 
     try {
-      const response = await axios.get('http://localhost:5000/students', {
+      const response = await axios.get(`${API_URL}/students`, {
         params: {
           search: searchTerm || undefined,
           page,
