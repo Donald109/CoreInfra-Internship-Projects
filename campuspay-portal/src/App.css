@@ -1,0 +1,375 @@
+/* ---------- Auth (Login / Register) ---------- */
+
+.auth-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.auth-form {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 35px;
+  width: 340px;
+  box-shadow: 0 8px 24px rgba(30, 64, 175, 0.12);
+  border-top: 4px solid #2563eb;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  text-align: center;
+}
+
+.auth-form h2 {
+  color: #1e293b;
+}
+
+.auth-subtitle {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.auth-form input,
+.form-page input,
+.form-page select {
+  height: 45px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 15px;
+  background: #f8fafc;
+  color: #1e293b;
+  width: 100%;
+}
+
+.auth-form input:focus,
+.form-page input:focus,
+.form-page select:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.auth-form button,
+.form-page button {
+  height: 45px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.auth-form button:hover,
+.form-page button:hover {
+  background: #1d4ed8;
+}
+
+.auth-form button:active,
+.form-page button:active {
+  transform: scale(0.97);
+}
+
+.auth-switch {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 5px;
+}
+
+.auth-switch a {
+  color: #2563eb;
+  font-weight: bold;
+}
+
+.error-text {
+  color: #dc2626;
+  font-size: 14px;
+}
+
+.success-text {
+  color: #16a34a;
+  font-size: 14px;
+}
+
+.muted-text {
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* ---------- Navbar ---------- */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e3a8a;
+  padding: 15px 30px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+  font-weight: bold;
+  color: #ffffff;
+  font-size: 18px;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  color: #bfdbfe;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.nav-link.active {
+  background: #ffffff;
+  color: #1e3a8a;
+  font-weight: bold;
+}
+
+.logout-btn {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-left: 6px;
+}
+
+.logout-btn:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+/* ---------- Page content wrapper ---------- */
+
+.page-content {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+/* ---------- Dashboard ---------- */
+
+.dashboard-page {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 30px;
+  width: 460px;
+  box-shadow: 0 8px 24px rgba(30, 64, 175, 0.12);
+  border-top: 4px solid #2563eb;
+}
+
+.dashboard-page h2 {
+  color: #1e293b;
+  margin-bottom: 20px;
+}
+
+.dashboard-page h3 {
+  color: #1e293b;
+  margin: 20px 0 10px;
+  font-size: 16px;
+}
+
+.balance-card {
+  background: linear-gradient(135deg, #2563eb, #1e40af);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.balance-label {
+  color: #bfdbfe;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.balance-amount {
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.action-btn {
+  flex: 1;
+  background: #eff6ff;
+  color: #2563eb;
+  text-align: center;
+  padding: 12px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  border: 1px solid #dbeafe;
+}
+
+.action-btn:hover {
+  background: #dbeafe;
+}
+
+.transaction-list {
+  list-style: none;
+}
+
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 14px;
+}
+
+.tx-type {
+  color: #1e293b;
+  text-transform: capitalize;
+}
+
+.tx-amount.positive {
+  color: #16a34a;
+  font-weight: bold;
+}
+
+.tx-amount.negative {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+/* ---------- Generic form pages (Fund, Transfer, Airtime, Profile) ---------- */
+
+.form-page {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 30px;
+  width: 420px;
+  box-shadow: 0 8px 24px rgba(30, 64, 175, 0.12);
+  border-top: 4px solid #2563eb;
+}
+
+.form-page h2 {
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.form-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+/* ---------- Tables (Transactions / Admin) ---------- */
+
+.student-list-page {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 30px;
+  width: 650px;
+  box-shadow: 0 8px 24px rgba(30, 64, 175, 0.12);
+  border-top: 4px solid #2563eb;
+}
+
+.student-list-page h2 {
+  color: #1e293b;
+  margin-bottom: 15px;
+}
+
+.student-list-page table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.student-list-page th {
+  background: #1e3a8a;
+  color: #ffffff;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.student-list-page th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.student-list-page th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.student-list-page td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.student-list-page td.positive {
+  color: #16a34a;
+  font-weight: bold;
+}
+
+.student-list-page td.negative {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+/* ---------- Pagination / small buttons ---------- */
+
+.pagination-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pagination-btn:hover {
+  background: #1d4ed8;
+}
+
+/* ---------- Admin tabs ---------- */
+
+.admin-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.tab-btn {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #dbeafe;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
